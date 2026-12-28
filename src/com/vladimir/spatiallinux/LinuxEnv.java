@@ -164,8 +164,19 @@ public final class LinuxEnv {
         writeAudioConfig();
         writeXResources();
         writeTerminalEntry();
+        new File(rootfs, SHARED_DIR).mkdirs();   // where command() maps the shared folder; makes it show up in ls
         log.line("Configured rootfs (dns: " + dns.toString().replace('\n', ' ').trim() + ")");
     }
+
+    /** Folder (inside the rootfs) for exchanging files with a PC; see sharedDir(). */
+    private static final String SHARED_DIR = "root/shared";
+
+    /**
+     * Android's side of /root/shared: <external files>/shared, which a PC sees over USB (MTP,
+     * adb). Shared storage has no symlinks or executables, so it's only for passing files
+     * across. Null while that storage is unavailable.
+     */
+    private File sharedDir() { return context.getExternalFilesDir("shared"); }
 
     private List<String> dnsServers() {
         List<String> out = new ArrayList<>();
@@ -384,6 +395,8 @@ public final class LinuxEnv {
         a.add("-b"); a.add("/proc/self/fd/1:/dev/stdout");
         a.add("-b"); a.add("/proc/self/fd/2:/dev/stderr");
         a.add("-b"); a.add(tmp.getPath() + ":/dev/shm");
+        File shared = sharedDir();
+        if (shared != null) { a.add("-b"); a.add(shared.getPath() + ":/" + SHARED_DIR); }
         for (String p : unreadableProc()) {
             a.add("-b"); a.add(new File(fakeProc, new File(p).getName()).getPath() + ":" + p);
         }

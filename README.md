@@ -17,6 +17,12 @@ Debian 13 running on Android with PRoot (no root required). Each app gets its ow
   rescanned every 3 s). You can modify files in `/usr/share/applications/` to add whatever you want to the dock.
 - **Linux Service.** There's a service responsible for integrating Linux with the outer Android system: 1) opening links in the browser 2) audio output and microphone input.
 
+## Moving files to/from linux
+
+In the linux system, `/root/shared` is mapped to `<headset>\Internal shared storage\Android\data\com.vladimir.spatiallinux\files\shared`. To copy files in/out you can just place them in that folder in android. You can also copy files from your computer to that folder.
+
+Note that folder has some special properties, like you can't execute programs from it or have symlinks, so if you want to run programs copy them from that folder to another place within linux.
+
 ## Troubleshooting & FAQs
 
 ### Signing in (e.g. Google sign in to Claude Code)
